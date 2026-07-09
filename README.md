@@ -1,21 +1,34 @@
 Korak 1 — build.gradle (Module :app) (Groovy)
+
 Otvori Gradle Scripts → build.gradle (Module :app). U dependencies { ... } bloku provjeri da imaš ovo (dodaj što fali):
+
 groovydependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation 'androidx.fragment:fragment:1.8.5'
 }
+
+
 Klikni Sync Now gore desno.
+
 Korak 2 — Tema mora biti NoActionBar
+
+
 Ovo je razlog #1 za crash („already has an action bar"). Otvori res/values/themes.xml i provjeri da parent teme završava na .NoActionBar:
 xml<style name="Base.Theme.Knjige" parent="Theme.Material3.DayNight.NoActionBar">
 Ako ne završava na .NoActionBar, samo dodaj taj sufiks. (Ima i themes.xml (night) — isto provjeri.)
+
+
 Korak 3 — Boja u colors.xml
 res/values/colors.xml, dodaj unutar <resources>:
 xml<color name="svijetlo_plava">#BBDEFB</color>
+
+
 Korak 4 — activity_main.xml
 Obriši sve i zalijepi:
+
+
 xml<?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -65,9 +78,13 @@ public class MainActivity extends AppCompatActivity {
         setSupportActionBar(toolbar);
     }
 }
+
+
 Korak 6 — Kreiranje BookFragment
 Radimo ručno (čisto, bez newInstance boilerplate-a koji ti Fragment wizard nabaca).
 6a — layout: desni klik na res/layout → New → Layout Resource File. Ime: fragment_book. Root element ostavi/upiši androidx.constraintlayout.widget.ConstraintLayout. Zalijepi:
+
+
 xml<?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -88,6 +105,7 @@ xml<?xml version="1.0" encoding="utf-8"?>
         app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
+
 6b — klasa: desni klik na package (gdje je MainActivity) → New → Java Class → ime BookFragment. Obriši sadržaj i zalijepi:
 javapackage com.example.knjige;
 
@@ -110,4 +128,5 @@ public class BookFragment extends Fragment {
         return inflater.inflate(R.layout.fragment_book, container, false);
     }
 }
+
 Uradi Build → Make Project — ne bi smjelo biti crvenog. Javi kad ovo prođe pa idemo na Korak 7 (prikazivanje BookFragment u container-u).
