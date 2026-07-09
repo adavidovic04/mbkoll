@@ -10,6 +10,10 @@
 2. Kreirati fragment **BookFragment**.
 3. `BookFragment` sadrži **RecyclerView** i služi za prikaz knjiga. U dnu fragmenta dodati dugme sa nazivom **„dodaj"** čija su **slova plave boje**.
 4. Dodati **meni** komponentu sa stavkom **book**.
+5. Klikom na book unutar main activity se prikazujr book fragment 
+6.Klikom na dugmr otvara se forma za dodavanje nove knjigr 
+7.forma ima naziv knjigr, broj strana(edittext brojcanog tipa),check box ispred kog stoji labela procitano, dugmr za potvrdu i dugme za odustajanjr. Klikom na dugme za odustajanjr zatvori formu.
+Klikom na potvrfu dodati knjigu u recleyview
 
 ---
 
