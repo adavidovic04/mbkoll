@@ -438,3 +438,227 @@ public class MainActivity extends AppCompatActivity {
 | 2. BookFragment | `BookFragment.java`, `fragment_book.xml`, `MainActivity.java` (učitavanje) |
 | 3. RecyclerView + dugme „dodaj" (plava slova) | `fragment_book.xml`, `item_book.xml`, `Book.java`, `BookAdapter.java`, `BookFragment.java` |
 | 4. Meni sa stavkom „book" | `res/menu/main_menu.xml`, `MainActivity.java` (`onCreateOptionsMenu`) |
+
+---
+
+## 4. Nastavak — zadaci 5, 6 i 7
+
+> **Šta se mijenja u odnosu na prvih 11 koraka:** `MainActivity.java` dobija **jednu novu metodu** (postojeće metode se ne diraju), a `BookFragment.java` iz **Koraka 9** se **zamjenjuje proširenom verzijom** — jer sam zadatak 6 traži da dugme „dodaj" sada otvara formu umjesto da javlja Toast. **Book, BookAdapter i item_book.xml ostaju netaknuti.** Svi ostali koraci (1–8, 10, 11) ostaju isti.
+
+### Tekst zadataka (nastavak)
+
+5. Klikom na stavku **book** u meniju (unutar MainActivity) prikazuje se **BookFragment**.
+6. Klikom na dugme **„dodaj"** otvara se **forma** za dodavanje nove knjige.
+7. Forma ima: **naziv knjige**, **broj strana** (EditText brojčanog tipa), **CheckBox** ispred kog stoji labela **„pročitano"**, **dugme za potvrdu** i **dugme za odustajanje**. Klikom na dugme za odustajanje zatvara se forma; klikom na potvrdu dodaje se knjiga u RecyclerView.
+
+---
+
+### Korak 12 — Zadatak 5: meni „book" prikazuje BookFragment
+
+**Gdje:** `MainActivity.java` — dodaj **novu** metodu `onOptionsItemSelected` (postojeće `onCreate` i `onCreateOptionsMenu` ne diraš).
+**Šta:** hvatamo klik na stavku „book" i učitavamo `BookFragment` u container.
+**Zašto:** zadatak 5.
+
+```java
+// Dodaj ove importe na vrh MainActivity (ako ih već nema):
+import android.view.MenuItem;
+import androidx.annotation.NonNull;
+
+// Dodaj OVU metodu u MainActivity (npr. odmah ispod onCreateOptionsMenu):
+@Override
+public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+    if (item.getItemId() == R.id.menu_book) {
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, new BookFragment())
+                .commit();
+        return true;
+    }
+    return super.onOptionsItemSelected(item);
+}
+```
+
+---
+
+### Korak 13 — Zadatak 7: layout forme (res/layout/dialog_add_book.xml)
+
+**Gdje:** desni klik na `res/layout` → **New → Layout Resource File** → ime `dialog_add_book`.
+**Šta:** polja forme — naziv, broj strana (brojčani `inputType="number"`), i red sa labelom „pročitano" ispred CheckBox-a.
+**Zašto:** ovaj layout „naduvamo" u AlertDialog. Dugmad **Potvrdi/Odustani** dajemo kao dugmad samog dijaloga (Korak 14), pa ih ovdje nema.
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/etNaziv"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Naziv knjige"
+        android:inputType="text" />
+
+    <EditText
+        android:id="@+id/etBrojStrana"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Broj strana"
+        android:inputType="number" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="pročitano"
+            android:layout_marginEnd="8dp" />
+
+        <CheckBox
+            android:id="@+id/cbProcitano"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+</LinearLayout>
+```
+
+> **Bitno za zadatak 7:** `android:inputType="number"` je ono što EditText čini **brojčanog tipa** (tastatura sa brojevima). Labela „pročitano" je TextView **ispred** CheckBox-a u istom horizontalnom redu.
+
+---
+
+### Korak 14 — Zadaci 6 + 7: proširena BookFragment.java
+
+**Gdje:** `BookFragment.java` — **zamijeni cijeli fajl** ovom verzijom.
+**Šta se promijenilo u odnosu na Korak 9:**
+- lista `knjige` i `adapter` su sada **polja klase** (da im forma može pristupiti pri dodavanju),
+- dugme „dodaj" više ne javlja Toast, nego poziva metodu `prikaziFormu()`,
+- `prikaziFormu()` pravi AlertDialog sa `dialog_add_book`, čita polja, i na **Potvrdi** dodaje knjigu u listu + `notifyItemInserted`; na **Odustani** zatvara formu.
+
+```java
+package com.example.knjige;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class BookFragment extends Fragment {
+
+    // Sada su polja klase (Korak 9 ih je imao kao lokalne promjenljive)
+    private final List<Book> knjige = new ArrayList<>();
+    private BookAdapter adapter;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_book, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        // Testni podaci
+        knjige.add(new Book("Na Drini ćuprija", "Ivo Andrić"));
+        knjige.add(new Book("Prokleta avlija", "Ivo Andrić"));
+        knjige.add(new Book("Derviš i smrt", "Meša Selimović"));
+
+        // RecyclerView
+        RecyclerView recyclerView = view.findViewById(R.id.recyclerViewKnjige);
+        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        adapter = new BookAdapter(knjige);
+        recyclerView.setAdapter(adapter);
+
+        // Dugme "dodaj" -> otvori formu (zadatak 6)
+        Button btnDodaj = view.findViewById(R.id.btnDodaj);
+        btnDodaj.setOnClickListener(v -> prikaziFormu());
+    }
+
+    // Zadatak 7 — forma za dodavanje nove knjige
+    private void prikaziFormu() {
+        // Naduvaj layout forme
+        View forma = LayoutInflater.from(requireContext())
+                .inflate(R.layout.dialog_add_book, null);
+
+        EditText etNaziv = forma.findViewById(R.id.etNaziv);
+        EditText etBrojStrana = forma.findViewById(R.id.etBrojStrana);
+        CheckBox cbProcitano = forma.findViewById(R.id.cbProcitano);
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Nova knjiga")
+                .setView(forma)
+                // Dugme za POTVRDU
+                .setPositiveButton("Potvrdi", (dialog, which) -> {
+                    String naziv = etNaziv.getText().toString().trim();
+                    String strana = etBrojStrana.getText().toString().trim();
+                    boolean procitano = cbProcitano.isChecked();
+
+                    if (naziv.isEmpty()) {
+                        Toast.makeText(requireContext(),
+                                "Unesi naziv knjige", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    // Drugi red u listi prikazuje broj strana i da li je pročitano
+                    String detalji = "Strana: " + (strana.isEmpty() ? "-" : strana)
+                            + " · Pročitano: " + (procitano ? "Da" : "Ne");
+
+                    // Dodaj knjigu u RecyclerView
+                    knjige.add(new Book(naziv, detalji));
+                    adapter.notifyItemInserted(knjige.size() - 1);
+                })
+                // Dugme za ODUSTAJANJE — zatvara formu
+                .setNegativeButton("Odustani", (dialog, which) -> dialog.dismiss())
+                .show();
+    }
+}
+```
+
+**Objašnjenje ključnih dijelova:**
+- `setView(forma)` ubacuje naš `dialog_add_book` layout u dijalog.
+- `setPositiveButton("Potvrdi", ...)` = **dugme za potvrdu** → čita polja i dodaje knjigu.
+- `setNegativeButton("Odustani", ...)` = **dugme za odustajanje** → `dialog.dismiss()` zatvara formu.
+- `notifyItemInserted(...)` javlja RecyclerView-u da je stigao novi red pa se lista osvježi.
+
+> **Napomena o modelu:** pošto `Book` iz Koraka 5 ima `naziv` i drugi tekstualni red, broj strana i status „pročitano" prikazujemo u tom drugom redu (`detalji`). Tako model, adapter i `item_book.xml` **ostaju nepromijenjeni**. (U „pravoj" aplikaciji bi se u `Book` dodala polja `brojStrana` i `procitano`, ali za ovaj kolokvijum ovo je dovoljno i čuva prvih 11 koraka netaknutim.)
+
+---
+
+### Korak 15 — Provjera (nastavak)
+
+1. Tri tačkice (⋮) u Toolbaru → **book** → prikaže se BookFragment sa listom knjiga.  →  **Zadatak 5**
+2. Dugme **„dodaj"** → otvara se forma: naziv, broj strana (brojčani), checkbox „pročitano", dugme Potvrdi i dugme Odustani.  →  **Zadatak 6**
+3. **Odustani** zatvori formu bez promjene. **Potvrdi** doda novu knjigu na dno liste.  →  **Zadatak 7**
+
+---
+
+## Mapiranje zadatak → gdje je riješen (nastavak)
+
+| Zadatak | Fajl(ovi) |
+|---|---|
+| 5. Meni „book" prikazuje BookFragment | `MainActivity.java` (`onOptionsItemSelected`) |
+| 6. Dugme „dodaj" otvara formu | `BookFragment.java` (`prikaziFormu()`) |
+| 7. Forma (naziv, broj strana, „pročitano", Potvrdi/Odustani) → dodaje u RecyclerView | `dialog_add_book.xml`, `BookFragment.java` |
